@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rumah Adat Indonesia - Media Pembelajaran</title>
+    <style>
+        /* Menggunakan font yang fun dan tebal mirip game */
+        @import url('https://fonts.googleapis.com/css2?family=Fredoka+One&family=Quicksand:wght@500;700&display=swap');
+
+        :root {
+            --primary-blue: #1e90ff;
+            --dark-blue: #0b3d91;
+            --accent-yellow: #ffd700;
+            --button-shadow: #b8860b;
+            --white: #ffffff;
+            --glass-white: rgba(255, 255, 255, 0.85);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Quicksand', sans-serif;
+            overflow: hidden;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-color: var(--dark-blue);
+            opacity: 0; /* Untuk animasi fade in halaman */
+            animation: pageFadeIn 1s forwards;
+        }
+
+        @keyframes pageFadeIn {
+            to { opacity: 1; }
+        }
+
+        /* --- BACKGROUND VIDEO SETUP --- */
+        .video-background {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -2;
+            overflow: hidden;
+        }
+
+        .video-background video {
+            min-width: 100%;
+            min-height: 100%;
+            width: auto;
+            height: auto;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            object-fit: cover;
+        }
+
+        /* --- OVERLAY TRANSPARAN --- */
+        .video-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(30, 144, 255, 0.2), rgba(11, 61, 145, 0.85));
+            z-index: -1;
+        }
+
+        /* --- TOMBOL INFORMASI (i) --- */
+        .info-btn {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            width: 45px;
+            height: 45px;
+            background: var(--glass-white);
+            backdrop-filter: blur(10px);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            z-index: 100;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+            border: 2px solid rgba(255, 255, 255, 0.5);
+        }
+
+        .info-btn:hover {
+            transform: scale(1.1);
+            background: var(--white);
+            box-shadow: 0 6px 20px rgba(255, 255, 255, 0.3);
+        }
+
+        .info-btn i {
+            font-family: 'Fredoka One', cursive;
+            font-style: normal;
+            font-size: 24px;
+            color: var(--dark-blue);
+        }
+
+        /* --- PANEL PROFIL PENGEMBANG --- */
+        .info-panel-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 200;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.4s ease;
+            backdrop-filter: blur(3px);
+        }
+
+        .info-panel-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .info-panel {
+            position: fixed;
+            top: 50%;
+            left: -400px;
+            transform: translateY(-50%);
+            width: 350px;
+            max-width: 90vw;
+            height: auto;
+            max-height: 90vh;
+            background: var(--glass-white);
+            backdrop-filter: blur(15px);
+            border-radius: 20px;
+            z-index: 201;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            transition: left 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            overflow-y: auto;
+        }
+
+        .info-panel.active {
+            left: 20px;
+        }
+
+        .close-panel {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            width: 30px;
+            height: 30px;
+            background: #ff4757;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            font-family: 'Fredoka One', cursive;
+            font-size: 16px;
+            box-shadow: 0 4px 0 #c0392b;
+            transition: 0.1s;
+        }
+
+        .close-panel:active {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 #c0392b;
+        }
+
+        .panel-content h2 {
+            font-family: 'Fredoka One', cursive;
+            color: var(--dark-blue);
+            margin-bottom: 10px;
+            text-transform: uppercase;
+        }
+
+        .panel-content p {
+            font-size: 0.95rem;
+            line-height: 1.4;
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        .dev-list {
+            list-style: none;
+            margin-bottom: 25px;
+        }
+
+        .dev-list li {
+            font-weight: 700;
+            color: var(--primary-blue);
+            padding: 5px 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .dev-list li::before {
+            content: '•';
+            color: var(--accent-yellow);
+            font-size: 1.5rem;
+        }
+
+        /* --- FOTO PROFIL PLACEHOLDER --- */
+        .photo-box {
+            width: 100%;
+            height: 220px;
+            border: 3px dashed var(--primary-blue);
+            border-radius: 15px;
+            background: rgba(255, 255, 255, 0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .photo-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .photo-box span {
+            position: absolute;
+            color: var(--dark-blue);
+            font-weight: 700;
+            text-align: center;
+            padding: 10px;
+        }
+
+        /* Container Utama */
+        .container {
+            text-align: center;
+            padding: 20px;
+            z-index: 10;
+        }
+
+        /* Animasi Judul */
+        .title {
+            font-family: 'Fredoka One', cursive;
+            font-size: clamp(2.5rem, 8vw, 5rem);
+            color: var(--white);
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            line-height: 1.1;
+            text-shadow: 
+                0 4px 0 var(--dark-blue),
+                0 8px 15px rgba(0,0,0,0.5),
+                0 0 20px rgba(255, 255, 255, 0.4);
+            margin-bottom: 15px;
+            opacity: 0;
+            transform: translateY(50px);
+            animation: titleEntry 1.2s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards 0.3s,
+                        floating 3s infinite ease-in-out 1.5s;
+        }
+
+        @keyframes titleEntry {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes floating {
+            0%, 100% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-10px) scale(1.02); }
+        }
+
+        /* Subjudul */
+        .subtitle {
+            font-size: clamp(0.9rem, 3vw, 1.3rem);
+            color: var(--accent-yellow);
+            font-weight: 700;
+            margin-bottom: 40px;
+            background: rgba(0, 0, 0, 0.4);
+            padding: 12px 25px;
+            border-radius: 50px;
+            display: inline-block;
+            backdrop-filter: blur(8px);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            opacity: 0;
+            animation: fadeIn 1s forwards 1s;
+        }
+
+        @keyframes fadeIn {
+            to { opacity: 1; }
+        }
+
+        /* Tombol Gaya Roblox */
+        .btn-play {
+            position: relative;
+            background-color: var(--accent-yellow);
+            color: var(--dark-blue);
+            font-family: 'Fredoka One', cursive;
+            font-size: clamp(1.2rem, 4vw, 1.8rem);
+            padding: 18px 45px;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 15px;
+            box-shadow: 0 10px 0 var(--button-shadow);
+            transition: all 0.15s ease;
+            user-select: none;
+            outline: none;
+            opacity: 0;
+            animation: fadeIn 1s forwards 1.4s;
+        }
+
+        .btn-play:hover {
+            transform: scale(1.1) translateY(-5px);
+            box-shadow: 0 15px 30px rgba(255, 215, 0, 0.4), 0 10px 0 var(--button-shadow);
+            filter: brightness(1.1);
+        }
+
+        .btn-play:active {
+            transform: translateY(6px);
+            box-shadow: 0 4px 0 var(--button-shadow);
+        }
+
+        .btn-play span {
+            font-size: 2.2rem;
+            filter: drop-shadow(0 2px 2px rgba(0,0,0,0.2));
+        }
+
+        /* Overlay untuk Transisi Keluar */
+        .transition-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: var(--dark-blue);
+            z-index: 9999;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.6s ease;
+        }
+
+        .transition-overlay.active {
+            opacity: 1;
+        }
+
+        /* Media Queries */
+        @media (max-width: 600px) {
+            .container { padding: 15px; }
+            .btn-play { padding: 15px 30px; }
+            .info-panel { width: calc(100% - 40px); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Video Background -->
+    <div class="video-background">
+        <video autoplay loop muted playsinline id="bg-video">
+            <source src="petunjuk.mp4" type="video/mp4">
+            Your browser does not support the video tag.
+        </video>
+    </div>
+
+    <!-- Layer Overlay Gradasi -->
+    <div class="video-overlay"></div>
+
+    <!-- Tombol Informasi -->
+    <div class="info-btn" onclick="toggleInfoPanel()">
+        <i>i</i>
+    </div>
+
+    <!-- Panel Informasi Profil -->
+    <div class="info-panel-overlay" id="panelOverlay" onclick="toggleInfoPanel()"></div>
+    <div class="info-panel" id="infoPanel">
+        <div class="close-panel" onclick="toggleInfoPanel()">X</div>
+        <div class="panel-content">
+            <h2>Profil Pengembang</h2>
+            <p>Media pembelajaran ini dibuat oleh mahasiswa Asistensi Mengajar Universitas Negeri Malang 2026.</p>
+            
+            <ul class="dev-list">
+                <li>Mahardhika Rizky Dharmawan</li>
+                <li>Ainul Luthfiana</li>
+                <li>Lintang Sukma Pramesti</li>
+            </ul>
+
+            <div class="photo-box">
+                <span id="photo-placeholder"></span>
+                <img src="profil.jpg" alt="Profil Pengembang" onerror="this.style.display='none'; document.getElementById('photo-placeholder').style.display='block';">
+            </div>
+        </div>
+    </div>
+
+    <!-- Overlay Transisi Keluar -->
+    <div class="transition-overlay" id="overlay"></div>
+
+    <div class="container">
+        <h1 class="title">RUMAH ADAT<br>INDONESIA</h1>
+        <p class="subtitle">Selamat datang siswa siswi UPT SP SD Negeri 1 Kauman</p>
+        <br>
+        <button class="btn-play" onclick="startAdventure()">
+            <span>🎮</span> MARI MULAI BERMAIN
+        </button>
+    </div>
+
+    <script>
+        // Fungsi Toggle Panel Informasi
+        function toggleInfoPanel() {
+            const panel = document.getElementById('infoPanel');
+            const overlay = document.getElementById('panelOverlay');
+            panel.classList.toggle('active');
+            overlay.classList.toggle('active');
+            playClickSound();
+        }
+
+        // Efek Suara Klik (Web Audio API)
+        function playClickSound() {
+            try {
+                const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                const oscillator = audioCtx.createOscillator();
+                const gainNode = audioCtx.createGain();
+
+                oscillator.type = 'sine';
+                oscillator.frequency.setValueAtTime(500, audioCtx.currentTime);
+                oscillator.frequency.exponentialRampToValueAtTime(800, audioCtx.currentTime + 0.1);
+                
+                gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.2);
+
+                oscillator.connect(gainNode);
+                gainNode.connect(audioCtx.destination);
+
+                oscillator.start();
+                oscillator.stop(audioCtx.currentTime + 0.2);
+            } catch (e) {
+                console.log("Audio interaction needed");
+            }
+        }
+
+        // Fungsi saat tombol "MARI MULAI BERMAIN" diklik
+        function startAdventure() {
+            playClickSound();
+            const overlay = document.getElementById('overlay');
+            overlay.classList.add('active');
+
+            // Menunggu animasi transisi selesai sebelum pindah halaman
+            setTimeout(() => {
+                window.location.href = "menu.html";
+            }, 600);
+        }
+
+        // Autoplay Video Handler
+        window.addEventListener('load', () => {
+            const video = document.getElementById('bg-video');
+            if (video) {
+                video.play().catch(e => console.log("Autoplay blocked: Browser requires user interaction to play video."));
+            }
+        });
+    </script>
+</body>
+</html>

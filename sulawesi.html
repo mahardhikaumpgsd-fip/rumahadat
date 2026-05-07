@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rumah Adat Pulau Sulawesi - Edukasi Interaktif</title>
+    <style>
+        /* --- RESET & BASE --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            overflow-x: hidden;
+            background-color: #0b3d91;
+            color: #333;
+            min-height: 100vh;
+        }
+
+        /* --- VIDEO BACKGROUND --- */
+        #bg-video {
+            position: fixed;
+            right: 0;
+            bottom: 0;
+            min-width: 100%;
+            min-height: 100%;
+            object-fit: cover;
+            z-index: -2;
+        }
+
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(11,61,145,0.4), rgba(30,144,255,0.4));
+            z-index: -1;
+        }
+
+        /* --- HEADER --- */
+        header {
+            text-align: center;
+            padding: 40px 20px;
+            animation: fadeInDown 1s ease-out;
+        }
+
+        h1 {
+            color: #ffd700;
+            font-size: 3rem;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            text-shadow: 4px 4px 0px #0b3d91, 0 0 20px rgba(255, 215, 0, 0.6);
+            margin-bottom: 10px;
+            animation: bounce 3s infinite ease-in-out;
+        }
+
+        p.subtitle {
+            color: #fff;
+            font-size: 1.2rem;
+            font-weight: 500;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+
+        /* --- GRID LAYOUT --- */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 25px;
+            padding: 20px 0;
+        }
+
+        /* --- CARD STYLE (ROBLOX STYLE) --- */
+        .card {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(10px);
+            border: 4px solid #ffd700;
+            border-radius: 20px;
+            padding: 15px;
+            text-align: center;
+            box-shadow: 0 10px 0px #c0a000, 0 15px 25px rgba(0,0,0,0.2);
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            cursor: pointer;
+            position: relative;
+            animation: fadeIn 0.8s ease forwards;
+            opacity: 0;
+        }
+
+        .card:hover {
+            transform: scale(1.05) rotate(2deg) translateY(-8px);
+            background: rgba(255, 255, 255, 1);
+            box-shadow: 0 15px 0px #ffd700, 0 20px 30px rgba(255, 215, 0, 0.4);
+        }
+
+        .card:active {
+            transform: scale(0.96);
+            box-shadow: 0 5px 0px #c0a000;
+            translateY: 4px;
+        }
+
+        .card img {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+            border-radius: 15px;
+            margin-bottom: 15px;
+            border: 2px solid #eee;
+        }
+
+        .card h2 {
+            font-size: 1.4rem;
+            color: #0b3d91;
+            margin-bottom: 5px;
+        }
+
+        .card span {
+            display: block;
+            color: #1e90ff;
+            font-weight: bold;
+            margin-bottom: 15px;
+            font-size: 0.9rem;
+        }
+
+        .btn-detail {
+            background: #1e90ff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #0b3d91;
+            transition: 0.2s;
+        }
+
+        .btn-detail:hover {
+            background: #ffd700;
+            color: #0b3d91;
+            box-shadow: 0 4px 0 #c0a000;
+        }
+
+        /* --- MODAL POPUP --- */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            backdrop-filter: blur(5px);
+        }
+
+        .modal {
+            background: white;
+            width: 90%;
+            max-width: 600px;
+            border-radius: 30px;
+            padding: 30px;
+            border: 6px solid #ffd700;
+            position: relative;
+            transform: scale(0.7);
+            transition: 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            text-align: center;
+        }
+
+        .modal.active {
+            transform: scale(1);
+        }
+
+        .modal img {
+            width: 100%;
+            border-radius: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .modal h2 {
+            font-size: 2rem;
+            color: #0b3d91;
+        }
+
+        .modal h3 {
+            color: #1e90ff;
+            margin-bottom: 15px;
+        }
+
+        .modal p {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            margin-bottom: 25px;
+        }
+
+        .btn-close {
+            background: #ff4757;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 15px;
+            font-weight: bold;
+            font-size: 1.1rem;
+            cursor: pointer;
+            box-shadow: 0 5px 0 #b33939;
+        }
+
+        .btn-close:active {
+            box-shadow: 0 2px 0 #b33939;
+            transform: translateY(3px);
+        }
+
+        /* --- NAVIGATION BUTTONS --- */
+        .nav-container {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            padding: 40px 20px;
+        }
+
+        .btn-nav {
+            background: #1e90ff;
+            color: white;
+            text-decoration: none;
+            padding: 15px 30px;
+            border-radius: 16px;
+            font-weight: bold;
+            font-size: 1.1rem;
+            box-shadow: 0 6px 0 #0b3d91;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-nav:hover {
+            transform: scale(1.05);
+            background: #ffd700;
+            color: #0b3d91;
+            box-shadow: 0 6px 0 #c0a000;
+        }
+
+        .btn-nav:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 #0b3d91;
+        }
+
+        /* --- ANIMATIONS --- */
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeIn {
+            to { opacity: 1; }
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        /* --- RESPONSIVE --- */
+        @media (max-width: 992px) {
+            .gallery-grid { grid-template-columns: repeat(2, 1fr); }
+            h1 { font-size: 2.2rem; }
+        }
+
+        @media (max-width: 600px) {
+            .gallery-grid { grid-template-columns: 1fr; }
+            .nav-container { flex-direction: column; align-items: center; }
+            .btn-nav { width: 100%; justify-content: center; }
+            h1 { font-size: 1.8rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <video autoplay muted loop id="bg-video">
+        <source src="petunjuk.mp4" type="video/mp4">
+        Your browser does not support HTML5 video.
+    </video>
+    <div class="overlay"></div>
+
+    <header>
+        <h1>Rumah Adat Pulau Sulawesi</h1>
+        <p class="subtitle">Klik setiap kartu untuk mengenal rumah adat dari berbagai provinsi di Pulau Sulawesi</p>
+    </header>
+
+    <div class="container">
+        <div class="gallery-grid" id="gallery">
+            </div>
+    </div>
+
+    <div class="nav-container">
+        <a href="menu.html" class="btn-nav">⬅ Kembali ke Menu</a>
+    </div>
+
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal" id="modal">
+            <img src="" alt="Rumah Adat" id="modalImg">
+            <h2 id="modalTitle">Nama Rumah</h2>
+            <h3 id="modalRegion">Asal Daerah</h3>
+            <p id="modalDesc">Deskripsi singkat rumah adat.</p>
+            <button class="btn-close" onclick="closeModal()">❌ Tutup</button>
+        </div>
+    </div>
+
+    <script>
+        const rumahAdatData = [
+            {
+                "nama": "Tongkonan",
+                "daerah": "Sulawesi Selatan",
+                "gambar": "sulawesi1.jpg",
+                "deskripsi": "Tongkonan adalah rumah adat Toraja dari Sulawesi Selatan. Rumah ini memiliki atap melengkung menyerupai perahu dan digunakan sebagai pusat kehidupan keluarga serta upacara adat."
+            },
+            {
+                "nama": "Rumah Walewangko",
+                "daerah": "Sulawesi Utara",
+                "gambar": "sulawesi2.jpg",
+                "deskripsi": "Rumah Walewangko merupakan rumah adat Minahasa dari Sulawesi Utara. Rumah ini berbentuk panggung dengan banyak jendela agar udara dapat masuk dengan baik."
+            },
+            {
+                "nama": "Souraja",
+                "daerah": "Sulawesi Tengah",
+                "gambar": "sulawesi3.jpg",
+                "deskripsi": "Souraja adalah rumah adat dari Sulawesi Tengah yang dahulu digunakan oleh bangsawan. Rumah ini berukuran besar dan memiliki tangga khas di bagian depan."
+            },
+            {
+                "nama": "Rumah Buton (Malige)",
+                "daerah": "Sulawesi Tenggara",
+                "gambar": "sulawesi4.jpg",
+                "deskripsi": "Rumah Malige merupakan rumah adat suku Buton dari Sulawesi Tenggara. Bangunannya bertingkat dan memiliki banyak tiang penyangga yang kuat."
+            },
+            {
+                "nama": "Dulohupa",
+                "daerah": "Gorontalo",
+                "gambar": "sulawesi5.jpg",
+                "deskripsi": "Dulohupa adalah rumah adat Gorontalo yang digunakan untuk musyawarah dan kegiatan adat. Bentuknya unik dengan filosofi kebersamaan dan persatuan."
+            },
+            {
+                "nama": "Boyang",
+                "daerah": "Sulawesi Barat",
+                "gambar": "sulawesi6.jpg",
+                "deskripsi": "Rumah Boyang adalah rumah adat suku Mandar dari Sulawesi Barat. Rumah ini berbentuk panggung dengan tangga di depan dan ukiran khas pada bagian dinding."
+            }
+        ];
+
+        const gallery = document.getElementById('gallery');
+        const modalOverlay = document.getElementById('modalOverlay');
+        const modal = document.getElementById('modal');
+
+        // Generate Cards
+        rumahAdatData.forEach((item, index) => {
+            const card = document.createElement('div');
+            card.className = 'card';
+            card.style.animationDelay = (index * 0.1) + 's';
+            card.onclick = () => openModal(item);
+
+            card.innerHTML = `
+                <img src="${item.gambar}" alt="${item.nama}" onerror="this.src='https://via.placeholder.com/400x250?text=Gambar+Rumah+Adat'">
+                <h2>${item.nama}</h2>
+                <span>📍 ${item.daerah}</span>
+                <button class="btn-detail">Lihat Detail</button>
+            `;
+            gallery.appendChild(card);
+        });
+
+        // Modal Logic
+        function openModal(data) {
+            document.getElementById('modalImg').src = data.gambar;
+            document.getElementById('modalImg').onerror = function() {
+                this.src = 'https://via.placeholder.com/600x400?text=Detail+Gambar';
+            };
+            document.getElementById('modalTitle').innerText = data.nama;
+            document.getElementById('modalRegion').innerText = "📍 " + data.daerah;
+            document.getElementById('modalDesc').innerText = data.deskripsi;
+
+            modalOverlay.style.display = 'flex';
+            setTimeout(() => {
+                modal.classList.add('active');
+            }, 10);
+        }
+
+        function closeModal() {
+            modal.classList.remove('active');
+            setTimeout(() => {
+                modalOverlay.style.display = 'none';
+            }, 300);
+        }
+
+        // Close modal when clicking overlay
+        modalOverlay.onclick = function(e) {
+            if (e.target === modalOverlay) closeModal();
+        };
+
+        // Page Fade-in Effect
+        window.onload = () => {
+            document.body.style.opacity = '0';
+            document.body.style.transition = 'opacity 0.8s';
+            document.body.style.opacity = '1';
+        };
+
+        // Simulated Page Transition
+        document.querySelectorAll('.btn-nav').forEach(btn => {
+            btn.onclick = (e) => {
+                e.preventDefault();
+                const target = btn.getAttribute('href');
+                document.body.style.opacity = '0';
+                setTimeout(() => {
+                    window.location.href = target;
+                }, 500);
+            };
+        });
+    </script>
+</body>
+</html>

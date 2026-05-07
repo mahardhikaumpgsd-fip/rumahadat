@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Menu - Rumah Adat Indonesia</title>
+    <style>
+        /* Import Font yang Fun dan Tebal (Gaya Game) */
+        @import url('https://fonts.googleapis.com/css2?family=Fredoka+One&family=Quicksand:wght@500;700&display=swap');
+
+        :root {
+            --primary-blue: #1e90ff;
+            --dark-blue: #0b3d91;
+            --accent-yellow: #ffd700;
+            --button-shadow: #b8860b;
+            --red-bright: #ff4757;
+            --red-dark: #c0392b;
+            --white: #ffffff;
+            --card-bg: rgba(255, 255, 255, 0.9);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Quicksand', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            overflow-x: hidden;
+            background-color: var(--dark-blue);
+            opacity: 0; 
+            animation: pageFadeIn 0.8s forwards;
+        }
+
+        @keyframes pageFadeIn {
+            to { opacity: 1; }
+        }
+
+        /* --- BACKGROUND VIDEO SETUP --- */
+        .video-background {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -2;
+        }
+
+        .video-background video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* --- OVERLAY GRADASI --- */
+        .video-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(11, 61, 145, 0.2), rgba(30, 144, 255, 0.2));
+            z-index: -1;
+        }
+
+        /* --- TOMBOL KEMBALI (GAYA GAME) - POSISI KIRI BAWAH --- */
+        .btn-back {
+            position: fixed;
+            bottom: 25px; /* Di sebelah bawah */
+            left: 25px;   /* Di sebelah kiri */
+            z-index: 1000;
+            background-color: var(--red-bright);
+            color: var(--white);
+            font-family: 'Fredoka One', cursive;
+            font-size: 1.1rem;
+            border: none;
+            border-radius: 15px;
+            padding: 12px 25px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 6px 0 var(--red-dark);
+            transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            text-transform: uppercase;
+            animation: slideInLeft 0.8s ease-out;
+        }
+
+        @keyframes slideInLeft {
+            from { transform: translateX(-100px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        .btn-back:hover {
+            transform: scale(1.08);
+            filter: brightness(1.1);
+            box-shadow: 0 8px 15px rgba(0,0,0,0.3), 0 6px 0 var(--red-dark);
+        }
+
+        .btn-back:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 var(--red-dark);
+        }
+
+        .arrow-symbol {
+            font-size: 1.4rem;
+            line-height: 1;
+            font-weight: bold;
+        }
+
+        /* --- JUDUL UTAMA --- */
+        header {
+            margin-top: 60px;
+            margin-bottom: 30px;
+            text-align: center;
+            z-index: 10;
+            transition: all 0.5s ease;
+        }
+
+        .header-title {
+            font-family: 'Fredoka One', cursive;
+            font-size: clamp(2rem, 6vw, 3.5rem);
+            color: var(--accent-yellow);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-shadow: 
+                3px 3px 0px var(--dark-blue),
+                0 0 20px rgba(255, 215, 0, 0.6);
+            animation: bounce 2s infinite ease-in-out;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        /* --- GRID MENU --- */
+        .menu-container {
+            width: 100%;
+            max-width: 1200px;
+            padding: 20px;
+            display: grid;
+            gap: 25px;
+            z-index: 10;
+            grid-template-columns: repeat(4, 1fr);
+            transition: all 0.5s ease;
+            margin-bottom: 80px; /* Jarak agar tidak tertutup butang di mobile */
+        }
+
+        @media (max-width: 1024px) {
+            .menu-container { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        @media (max-width: 600px) {
+            .menu-container { grid-template-columns: repeat(1, 1fr); }
+            .header-title { font-size: 1.8rem; }
+            .btn-back { padding: 10px 18px; font-size: 0.9rem; bottom: 15px; left: 15px; }
+            header { margin-top: 40px; }
+        }
+
+        /* --- DESAIN CARD (GAYA ROBLOX) --- */
+        .card {
+            background: var(--card-bg);
+            border: 4px solid var(--accent-yellow);
+            border-radius: 20px;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            box-shadow: 0 10px 0 var(--button-shadow);
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            animation: float 4s infinite ease-in-out;
+        }
+
+        .card:nth-child(even) { animation-delay: 0.5s; }
+        .card:nth-child(3n) { animation-delay: 1s; }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+
+        .card:hover {
+            transform: scale(1.05) rotate(2deg) translateY(-12px);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.3), 0 10px 0 var(--button-shadow);
+            background: var(--white);
+            z-index: 20;
+        }
+
+        .card:active {
+            transform: scale(0.96) translateY(5px);
+            box-shadow: 0 4px 0 var(--button-shadow);
+        }
+
+        .card-img-wrapper {
+            width: 100%;
+            height: 150px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            overflow: hidden;
+            background: #eee;
+            border: 2px solid #ddd;
+        }
+
+        .card-img-wrapper img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+
+        .card:hover .card-img-wrapper img {
+            transform: scale(1.1);
+        }
+
+        .card-name {
+            font-family: 'Fredoka One', cursive;
+            font-size: 1.4rem;
+            color: var(--dark-blue);
+            text-transform: uppercase;
+        }
+
+        /* --- TRANSISI KELUAR --- */
+        .fade-out {
+            opacity: 0 !important;
+            transform: scale(0.9) !important;
+            transition: all 0.5s ease !important;
+        }
+
+        .page-exit-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: var(--dark-blue);
+            z-index: 9999;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.6s ease;
+        }
+
+        .page-exit-overlay.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Video Latar Belakang -->
+    <div class="video-background">
+        <video autoplay muted loop playsinline>
+            <source src="petunjuk.mp4" type="video/mp4">
+        </video>
+    </div>
+
+    <!-- Overlay Gradasi -->
+    <div class="video-overlay"></div>
+
+    <!-- Overlay Transisi -->
+    <div class="page-exit-overlay" id="exitOverlay"></div>
+
+    <!-- Tombol Kembali (Kiri Bawah) -->
+    <button class="btn-back" onclick="goBackHome()">
+        <span class="arrow-symbol">&lt;</span> KEMBALI
+    </button>
+
+    <header>
+        <h1 class="header-title">PILIH PULAU FAVORITMU</h1>
+    </header>
+
+    <main class="menu-container" id="menuGrid">
+        <!-- Kad Jawa -->
+        <div class="card" onclick="navigateTo('jawa.html')">
+            <div class="card-img-wrapper">
+                <img src="gambar1.png" alt="Pulau Jawa" onerror="this.src='https://via.placeholder.com/300x200?text=Jawa'">
+            </div>
+            <h3 class="card-name">Jawa</h3>
+        </div>
+
+        <!-- Kad Sumatra -->
+        <div class="card" onclick="navigateTo('sumatra.html')">
+            <div class="card-img-wrapper">
+                <img src="gambar2.png" alt="Pulau Sumatra" onerror="this.src='https://via.placeholder.com/300x200?text=Sumatra'">
+            </div>
+            <h3 class="card-name">Sumatra</h3>
+        </div>
+
+        <!-- Kad Sulawesi -->
+        <div class="card" onclick="navigateTo('sulawesi.html')">
+            <div class="card-img-wrapper">
+                <img src="gambar3.png" alt="Pulau Sulawesi" onerror="this.src='https://via.placeholder.com/300x200?text=Sulawesi'">
+            </div>
+            <h3 class="card-name">Sulawesi</h3>
+        </div>
+
+        <!-- Kad Kalimantan -->
+        <div class="card" onclick="navigateTo('kalimantan.html')">
+            <div class="card-img-wrapper">
+                <img src="gambar4.png" alt="Pulau Kalimantan" onerror="this.src='https://via.placeholder.com/300x200?text=Kalimantan'">
+            </div>
+            <h3 class="card-name">Kalimantan</h3>
+        </div>
+
+        <!-- Kad Papua -->
+        <div class="card" onclick="navigateTo('papua.html')">
+            <div class="card-img-wrapper">
+                <img src="gambar5.png" alt="Pulau Papua" onerror="this.src='https://via.placeholder.com/300x200?text=Papua'">
+            </div>
+            <h3 class="card-name">Papua</h3>
+        </div>
+
+        <!-- Kad Bali -->
+        <div class="card" onclick="navigateTo('bali.html')">
+            <div class="card-img-wrapper">
+                <img src="gambar6.png" alt="Pulau Bali" onerror="this.src='https://via.placeholder.com/300x200?text=Bali'">
+            </div>
+            <h3 class="card-name">Bali</h3>
+        </div>
+
+        <!-- Kad Maluku -->
+        <div class="card" onclick="navigateTo('maluku.html')">
+            <div class="card-img-wrapper">
+                <img src="gambar7.png" alt="Kepulauan Maluku" onerror="this.src='https://via.placeholder.com/300x200?text=Maluku'">
+            </div>
+            <h3 class="card-name">Kepulauan Maluku</h3>
+        </div>
+
+        <!-- Kad Nusa Tenggara -->
+        <div class="card" onclick="navigateTo('ntt.html')">
+            <div class="card-img-wrapper">
+                <img src="gambar8.png" alt="Nusa Tenggara" onerror="this.src='https://via.placeholder.com/300x200?text=Nusa+Tenggara'">
+            </div>
+            <h3 class="card-name">Nusa Tenggara</h3>
+        </div>
+    </main>
+
+    <script>
+        // Efek Bunyi Klik (Disintesis)
+        function playClickSound() {
+            try {
+                const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                const oscillator = audioCtx.createOscillator();
+                const gainNode = audioCtx.createGain();
+
+                oscillator.type = 'sine';
+                oscillator.frequency.setValueAtTime(600, audioCtx.currentTime);
+                oscillator.frequency.exponentialRampToValueAtTime(1000, audioCtx.currentTime + 0.1);
+                
+                gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.2);
+
+                oscillator.connect(gainNode);
+                gainNode.connect(audioCtx.destination);
+
+                oscillator.start();
+                oscillator.stop(audioCtx.currentTime + 0.2);
+            } catch (e) {
+                console.log("Audio feedback error");
+            }
+        }
+
+        // Fungsi Animasi Keluar
+        function performExitAnimation() {
+            document.getElementById('menuGrid').classList.add('fade-out');
+            document.querySelector('header').classList.add('fade-out');
+            document.querySelector('.btn-back').classList.add('fade-out');
+            document.getElementById('exitOverlay').classList.add('active');
+        }
+
+        // Fungsi Navigasi ke Halaman Pulau
+        function navigateTo(url) {
+            playClickSound();
+            performExitAnimation();
+            setTimeout(() => {
+                window.location.href = url;
+            }, 600);
+        }
+
+        // Fungsi Kembali ke Beranda Utama
+        function goBackHome() {
+            playClickSound();
+            performExitAnimation();
+            setTimeout(() => {
+                window.location.href = "index.html";
+            }, 600);
+        }
+
+        // Memastikan video dimainkan selepas muat turun
+        window.addEventListener('load', () => {
+            const video = document.querySelector('video');
+            if (video) {
+                video.play().catch(e => console.log("Video autoplay blocked"));
+            }
+        });
+    </script>
+</body>
+</html>
